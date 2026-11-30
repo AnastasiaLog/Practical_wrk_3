@@ -1,0 +1,5 @@
+program:
+  - load_const: 723
+  - read_mem: 747
+  - write_mem: 590
+  - shr: 577
