@@ -1,0 +1,7 @@
+program:
+  - read_mem: 10
+  - write_mem: 20
+  - read_mem: 11
+  - write_mem: 21
+  - read_mem: 12
+  - write_mem: 22
