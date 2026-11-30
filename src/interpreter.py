@@ -1,0 +1,99 @@
+import sys
+import os
+import json
+
+DECODE_MAP = {
+    16: "LOAD_CONST",
+    173: "READ_MEM",
+    120: "WRITE_MEM",
+    208: "SHR"
+}
+
+
+def decode_instruction(chunk):
+    if len(chunk) < 5:
+        return None
+    encoded_val = int.from_bytes(chunk, byteorder='little')
+    A = encoded_val & 0xFF
+    B = encoded_val >> 8
+    return A, B
+
+
+def save_dump(memory, start_addr, end_addr, filepath):
+    result = {}
+    for addr in range(start_addr, end_addr + 1):
+        if 0 <= addr < len(memory):
+            result[str(addr)] = memory[addr]
+
+    with open(filepath, 'w', encoding='utf-8') as f:
+        json.dump(result, f, indent=4)
+    print(f"\nДамп памяти [{start_addr}:{end_addr}] сохранен в {filepath}")
+
+
+def main():
+    if len(sys.argv) < 5:
+        print("Использование: python interpreter.py <input.bin> <dump.json> <start_addr> <end_addr>")
+        sys.exit(1)
+
+    bin_file = sys.argv[1]
+    dump_file = sys.argv[2]
+    start_addr = int(sys.argv[3])
+    end_addr = int(sys.argv[4])
+
+    if not os.path.exists(bin_file):
+        print(f"Ошибка: Файл {bin_file} не найден.")
+        sys.exit(1)
+
+    memory = [0] * 1000
+    accumulator = 0
+
+    memory[10] = 100
+    memory[11] = 200
+    memory[12] = 300
+
+    with open(bin_file, 'rb') as f:
+        program = f.read()
+
+    pc = 0
+
+    print("~~ Запуск интерпретатора ~~~")
+    while pc < len(program):
+        chunk = program[pc: pc + 5]
+        if not chunk:
+            break
+
+        decoded = decode_instruction(chunk)
+        if not decoded:
+            break
+
+        A, B = decoded
+        mnemonic = DECODE_MAP.get(A)
+
+        if mnemonic == "LOAD_CONST":
+            accumulator = B
+            print(f"[{pc:04X}] LOAD_CONST {B} -> ACC")
+
+        elif mnemonic == "READ_MEM":
+            accumulator = memory[B]
+            print(f"[{pc:04X}] READ_MEM  [{B}] -> ACC ({accumulator})")
+
+        elif mnemonic == "WRITE_MEM":
+            memory[B] = accumulator
+            print(f"[{pc:04X}] WRITE_MEM ACC -> [{B}]")
+
+        elif mnemonic == "SHR":
+            val = memory[B]
+            accumulator = val >> 1
+            print(f"[{pc:04X}] SHR       [{B}] ({val}) -> ACC ({accumulator})")
+
+        else:
+            print(f"[{pc:04X}] Неизвестная команда (A={A})")
+            break
+
+        pc += 5
+
+    save_dump(memory, start_addr, end_addr, dump_file)
+
+
+if __name__ == "__main__":
+    main()
