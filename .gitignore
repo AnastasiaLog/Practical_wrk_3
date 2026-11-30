@@ -6,3 +6,5 @@ target/
 .env
 __pycache__
 __init__.py
+output.bin
+dump.json
