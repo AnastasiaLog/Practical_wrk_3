@@ -1,0 +1,17 @@
+program:
+  - shr: 10
+  - write_mem: 40
+  - shr: 11
+  - write_mem: 41
+  - shr: 12
+  - write_mem: 42
+  - shr: 13
+  - write_mem: 43
+  - shr: 14
+  - write_mem: 44
+  - shr: 15
+  - write_mem: 45
+  - shr: 16
+  - write_mem: 46
+  - shr: 17
+  - write_mem: 47
