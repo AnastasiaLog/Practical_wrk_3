@@ -47,9 +47,15 @@ def main():
     memory = [0] * 1000
     accumulator = 0
 
+    # Вектор 1
     memory[10] = 100
     memory[11] = 200
     memory[12] = 300
+    memory[13] = 400
+    memory[14] = 500
+    memory[15] = 600
+    memory[16] = 700
+    memory[17] = 800
 
     with open(bin_file, 'rb') as f:
         program = f.read()
