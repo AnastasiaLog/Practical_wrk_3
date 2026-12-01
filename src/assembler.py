@@ -46,8 +46,8 @@ def main():
     if len(sys.argv) < 4:
         print("Аргументы не переданы. Запуск в тестовом режиме по умолчанию...")
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        input_file = os.path.join(base_dir, "tests", "copy_array.yaml")
-        output_file = os.path.join(base_dir, "copy.bin")
+        input_file = os.path.join(base_dir, "tests", "test_program.yaml")
+        output_file = os.path.join(base_dir, "output.bin")
         test_mode_str = '1'
     else:
         input_file, output_file, test_mode_str = sys.argv[1:4]
