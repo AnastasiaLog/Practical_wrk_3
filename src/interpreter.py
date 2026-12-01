@@ -27,12 +27,15 @@ def save_dump(memory, start_addr, end_addr, filepath):
 
     with open(filepath, 'w', encoding='utf-8') as f:
         json.dump(result, f, indent=4)
-    print(f"\nДамп памяти [{start_addr}:{end_addr}] сохранен в {filepath}")
+    print(f"\nДамп памяти [{start_addr}:{end_addr}] "
+          f"сохранен в {filepath}")
 
 
 def main():
     if len(sys.argv) < 5:
-        print("Использование: python interpreter.py <input.bin> <dump.json> <start_addr> <end_addr>")
+        print("Использование: python interpreter.py "
+              "<input.bin> <dump.json> <start_addr> "
+              "<end_addr>")
         sys.exit(1)
 
     bin_file = sys.argv[1]
@@ -81,7 +84,8 @@ def main():
 
         elif mnemonic == "READ_MEM":
             accumulator = memory[B]
-            print(f"[{pc:04X}] READ_MEM  [{B}] -> ACC ({accumulator})")
+            print(f"[{pc:04X}] READ_MEM  [{B}] -> "
+                  f"ACC ({accumulator})")
 
         elif mnemonic == "WRITE_MEM":
             memory[B] = accumulator
@@ -90,7 +94,8 @@ def main():
         elif mnemonic == "SHR":
             val = memory[B]
             accumulator = val >> 1
-            print(f"[{pc:04X}] SHR       [{B}] ({val}) -> ACC ({accumulator})")
+            print(f"[{pc:04X}] SHR       [{B}] ({val}) -> "
+                  f"ACC ({accumulator})")
 
         else:
             print(f"[{pc:04X}] Неизвестная команда (A={A})")

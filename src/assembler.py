@@ -26,7 +26,8 @@ def parse_asm(filepath):
             operand_str = parts[1].strip().replace('"', '').replace("'", "")
 
             if mnemonic not in OPCODES:
-                raise ValueError(f"Строка {line_num}: Неизвестная команда '{mnemonic}'")
+                msg = f"Строка {line_num}: Неизвестная команда '{mnemonic}'"
+                raise ValueError(msg)
 
             try:
                 operand = int(operand_str)
