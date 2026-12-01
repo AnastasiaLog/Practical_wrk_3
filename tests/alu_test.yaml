@@ -1,0 +1,5 @@
+program:
+  - shr: 10
+  - write_mem: 30
+  - shr: 11
+  - write_mem: 31
