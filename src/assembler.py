@@ -54,8 +54,8 @@ def parse_asm(filepath):
     return commands
 
 
-def encode_instruction(mnemonic, A, B):
-    encoded_val = A | (B << A_FIELD_SHIFT)
+def encode_instruction(mnemonic, field_a, field_b):
+    encoded_val = field_a | (field_b << A_FIELD_SHIFT)
     return encoded_val.to_bytes(INSTRUCTION_SIZE, byteorder='little')
 
 
@@ -90,8 +90,8 @@ def main():
 
         binary_data = bytearray()
         for cmd in commands:
-            mnemonic, A, B = cmd
-            binary_data.extend(encode_instruction(mnemonic, A, B))
+            mnemonic, a_val, b_val = cmd
+            binary_data.extend(encode_instruction(mnemonic, a_val, b_val))
 
         with open(output_file, 'wb') as f:
             f.write(binary_data)
@@ -103,13 +103,13 @@ def main():
         if test_mode_str == TEST_MODE_ON:
             print("\n~~~ Тестирование (Байтовый формат) ~~~")
             for i, cmd in enumerate(commands):
-                mnemonic, A, B = cmd
+                mnemonic, a_val, b_val = cmd
                 start = i * INSTRUCTION_SIZE
                 end = (i + 1) * INSTRUCTION_SIZE
                 chunk = binary_data[start:end]
 
                 hex_str = ", ".join([f"0x{b:02x}" for b in chunk])
-                print(f"{mnemonic:<10} | A={A:3}, B={B:<4} | "
+                print(f"{mnemonic:<10} | A={a_val:3}, B={b_val:<4} | "
                       f"Байты: [{hex_str}]")
 
     except Exception as e:

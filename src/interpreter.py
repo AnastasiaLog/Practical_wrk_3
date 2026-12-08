@@ -2,6 +2,10 @@ import sys
 import os
 import json
 
+INSTRUCTION_SIZE = 5
+MIN_ARGS_COUNT = 5
+MEMORY_SIZE = 1000
+
 DECODE_MAP = {
     16: "LOAD_CONST",
     173: "READ_MEM",
@@ -11,12 +15,12 @@ DECODE_MAP = {
 
 
 def decode_instruction(chunk):
-    if len(chunk) < 5:
+    if len(chunk) < INSTRUCTION_SIZE:
         return None
     encoded_val = int.from_bytes(chunk, byteorder='little')
-    A = encoded_val & 0xFF
-    B = encoded_val >> 8
-    return A, B
+    a_field = encoded_val & 0xFF
+    b_field = encoded_val >> 8
+    return a_field, b_field
 
 
 def save_dump(memory, start_addr, end_addr, filepath):
@@ -32,7 +36,7 @@ def save_dump(memory, start_addr, end_addr, filepath):
 
 
 def main():
-    if len(sys.argv) < 5:
+    if len(sys.argv) < MIN_ARGS_COUNT:
         print("Использование: python interpreter.py "
               "<input.bin> <dump.json> <start_addr> "
               "<end_addr>")
@@ -47,7 +51,7 @@ def main():
         print(f"Ошибка: Файл {bin_file} не найден.")
         sys.exit(1)
 
-    memory = [0] * 1000
+    memory = [0] * MEMORY_SIZE
     accumulator = 0
 
     memory[10] = 100
@@ -66,7 +70,7 @@ def main():
 
     print("~~ Запуск интерпретатора ~~~")
     while pc < len(program):
-        chunk = program[pc: pc + 5]
+        chunk = program[pc: pc + INSTRUCTION_SIZE]
         if not chunk:
             break
 
@@ -74,35 +78,35 @@ def main():
         if not decoded:
             break
 
-        A, B = decoded
-        mnemonic = DECODE_MAP.get(A)
+        a_field, b_field = decoded
+        mnemonic = DECODE_MAP.get(a_field)
 
         if mnemonic == "LOAD_CONST":
-            accumulator = B
-            print(f"[{pc:04X}] LOAD_CONST {B} -> ACC")
+            accumulator = b_field
+            print(f"[{pc:04X}] LOAD_CONST {b_field} -> ACC")
 
         elif mnemonic == "READ_MEM":
-            accumulator = memory[B]
-            print(f"[{pc:04X}] READ_MEM  [{B}] -> "
+            accumulator = memory[b_field]
+            print(f"[{pc:04X}] READ_MEM  [{b_field}] -> "
                   f"ACC ({accumulator})")
 
         elif mnemonic == "WRITE_MEM":
-            memory[B] = accumulator
-            print(f"[{pc:04X}] WRITE_MEM ACC -> [{B}]")
+            memory[b_field] = accumulator
+            print(f"[{pc:04X}] WRITE_MEM ACC -> [{b_field}]")
 
         elif mnemonic == "SHR":
-            val = memory[B]
+            val = memory[b_field]
             accumulator = val >> 1
             print(f"[{pc:04X}] SHR       "
-                  f"[{B}] ({val}) -> "
+                  f"[{b_field}] ({val}) -> "
                   f"ACC ({accumulator})")
 
         else:
             print(f"[{pc:04X}] Неизвестная команда "
-                  f"(A={A})")
+                  f"(A={a_field})")
             break
 
-        pc += 5
+        pc += INSTRUCTION_SIZE
 
     save_dump(memory, start_addr, end_addr, dump_file)
 
