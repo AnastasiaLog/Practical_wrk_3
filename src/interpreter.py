@@ -50,7 +50,6 @@ def main():
     memory = [0] * 1000
     accumulator = 0
 
-    # Вектор 1
     memory[10] = 100
     memory[11] = 200
     memory[12] = 300
@@ -94,11 +93,13 @@ def main():
         elif mnemonic == "SHR":
             val = memory[B]
             accumulator = val >> 1
-            print(f"[{pc:04X}] SHR       [{B}] ({val}) -> "
+            print(f"[{pc:04X}] SHR       "
+                  f"[{B}] ({val}) -> "
                   f"ACC ({accumulator})")
 
         else:
-            print(f"[{pc:04X}] Неизвестная команда (A={A})")
+            print(f"[{pc:04X}] Неизвестная команда "
+                  f"(A={A})")
             break
 
         pc += 5
